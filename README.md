@@ -6,7 +6,7 @@
 
 ## 试玩 / Run locally
 
-- [Online prototype](https://terra-unbound-mvp.resilientmalt.chatgpt.site) (owner-private preview; access may be restricted).
+- [Online prototype](https://terra-unbound-mvp.resilientmalt.chatgpt.site) (online prototype; access follows the Site sharing settings).
 - No dependencies or build step. Node.js 18+ is recommended for tests; Python 3 is optional for the local server.
 
 ```sh
