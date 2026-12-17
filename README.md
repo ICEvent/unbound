@@ -72,3 +72,11 @@ households with income, wealth, property, debt and 12 operating firms. The user 
 observe or take over a resident and change policy experiments. Valley remains
 available at `/valley.html` with original storage. See
 [Modern World model, limits and roadmap](docs/MODERN_WORLD.md).
+
+## v0.9 — World Unbound
+The default world now opens a real-world atlas reference and a separate simulated
+autonomous currency and common-wealth experiment. 217 economies, population and
+GDP data (2025 WDI; missing values retained), 60 synthetic member agents, fee,
+issuance, distribution and public service proposals all subject to vote.
+[Constitution, accounting, sources and ICEvent roadmap](docs/AUTONOMY.md).
+Legacy city (`city.html`) and valley (`valley.html`) remain separate scenarios.
