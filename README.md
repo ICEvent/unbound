@@ -18,12 +18,12 @@ Open http://localhost:8080. Alternatively open `dist/index.html` directly in a b
 ## Gameplay
 
 - Explore a 36 × 24 valley of forests, rivers, lakes, mountains, and grassland.
-- Click the map or use WASD / arrow keys. Gather **Q**, fish **F**, craft **C**, build **B**, trade **T**, eat **E**, market **M**.
+- Click the map or use WASD / arrow keys. Gather **Q**, fish **F**, craft **C**, build **B**, trade **T**, eat **E**, market **M**, cooperation **G**.
 - Exchange goods with nearby residents inside two tiles; market quotes provide navigation to sellers. A quote is indicative, not a binding order.
 - Ten rule-driven residents gather, learn skills, make goods, trade, build shelters and remember social events. Observe their behavior at 1×, 2×, or 5× simulation speed.
 - World state persists in the browser; “新世界” resets it after confirmation.
 
-## Current version: v0.5
+## Current version: v0.6
 
 | Version | Scope |
 | --- | --- |
@@ -32,6 +32,7 @@ Open http://localhost:8080. Alternatively open `dist/index.html` directly in a b
 | v0.3 | Planks, stone tools, meals, production and evolving labor tendencies |
 | v0.4 | Supply/demand, dynamic relative valuation, local quotes, trade history |
 | v0.5 | Commodity-medium preference, indirect exchange, food spoilage, evidence dashboard |
+| v0.6 | Voluntary community projects, contribution escrow, shared production and harvests |
 
 **No currency is pre-issued.** The model observes actual exchange acceptance and allows residents to hold goods to trade them later. It is an experimental rule model, not proof of spontaneous monetary emergence.
 
@@ -44,6 +45,7 @@ Open http://localhost:8080. Alternatively open `dist/index.html` directly in a b
 - [Game design](docs/GAME_DESIGN.md)
 - [Architecture and data model](docs/ARCHITECTURE.md)
 - [Economic model](docs/ECONOMY.md)
+- [Voluntary cooperation](docs/COOPERATION.md)
 - [Roadmap and limitations](docs/ROADMAP.md)
 
 ```sh
