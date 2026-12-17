@@ -165,7 +165,37 @@ $('market').onclick=openMarket;$('marketOpen').onclick=openMarket;$('closeMarket
 $('residents').addEventListener('click',e=>{let b=e.target.closest('[data-i]');if(b)selectResident(Number(b.dataset.i))});
 canvas.addEventListener('click',e=>{let r=canvas.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*W),y=Math.floor((e.clientY-r.top)/r.height*H);let i=state.people.findIndex(n=>n.x===x&&n.y===y);if(i>=0)selectResident(i);else{selected=-1;moveTo(x,y);render()}});
 $('craft').onclick=openCraft;$('closeCraft').onclick=()=>$('craftDialog').close();$('recipes').addEventListener('click',e=>{let b=e.target.closest('[data-make]');if(!b)return;let r=b.dataset.make;let before=state.p.inv[r];if(make(state.p,r)){log('行者制作了'+zh[r]);$('craftFeedback').textContent='制作成功：'+zh[r]+' ×'+(state.p.inv[r]-before);save();render();showRecipes()}});$('gather').onclick=collect;$('fish').onclick=fish;$('build').onclick=build;$('trade').onclick=openTrade;$('eat').onclick=eat;$('confirmTrade').onclick=trade;$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'继续时间':'暂停时间';msg(paused?'世界时间已暂停，仍可探索。':'世界时间继续。')};$('reset').onclick=()=>{if(confirm('开始新世界将清除当前存档，确认？')){state=fresh();mediumCache=null;initialize();pendingOffer=null;marketSelected='food';marketFilter='all';moving=[];selected=-1;paused=false;speed=1;$('speed').textContent='1×';$('pause').textContent='暂停时间';save();render();msg('新的河谷已生成。')}};
-document.addEventListener('keydown',e=>{if($('tradeDialog').open||$('craftDialog').open||$('marketDialog').open||$('coopDialog').open||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;let k=e.key.toLowerCase(),a={w:[0,-1],arrowup:[0,-1],s:[0,1],arrowdown:[0,1],a:[-1,0],arrowleft:[-1,0],d:[1,0],arrowright:[1,0]}[k];if(a){e.preventDefault();step(...a)}else{let f={q:collect,f:fish,c:openCraft,m:openMarket,g:openCoop,b:build,t:openTrade,e:eat}[k];if(f){e.preventDefault();f()}}});
-setInterval(()=>{if(moving.length){Object.assign(state.p,moving.shift());draw();ui();if(!moving.length)save()}},140);
-$('speed').onclick=()=>{speed=speed===1?2:speed===2?5:1;$('speed').textContent=speed+'×';};setInterval(()=>{if(paused||$('tradeDialog').open||$('craftDialog').open||$('coopDialog').open)return;for(let i=0;i<speed;i++){state.minute+=5;state.turn++;lossTick();marketTick();mediumUpdate();state.p.hunger=clamp(state.p.hunger-.42,0,100);regen();projectTick();tickAI()}if(state.p.hunger===0)msg('你已非常饥饿，寻找食物补充体力。');save();render()},1700);
+document.addEventListener('keydown',e=>{if($('tradeDialog').open||$('craftDialog').open||$('marketDialog').open||$('coopDialog').open||$('savesDialog').open||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;let k=e.key.toLowerCase(),a={w:[0,-1],arrowup:[0,-1],s:[0,1],arrowdown:[0,1],a:[-1,0],arrowleft:[-1,0],d:[1,0],arrowright:[1,0]}[k];if(a){e.preventDefault();step(...a)}else{let f={q:collect,f:fish,c:openCraft,m:openMarket,g:openCoop,b:build,t:openTrade,e:eat}[k];if(f){e.preventDefault();f()}}});
+setInterval(()=>{if(moving.length&&!$('savesDialog').open){Object.assign(state.p,moving.shift());draw();ui();if(!moving.length)save()}},140);
+$('speed').onclick=()=>{speed=speed===1?2:speed===2?5:1;$('speed').textContent=speed+'×';};setInterval(()=>{if(paused||$('tradeDialog').open||$('craftDialog').open||$('coopDialog').open||$('savesDialog').open)return;for(let i=0;i<speed;i++){state.minute+=5;state.turn++;lossTick();marketTick();mediumUpdate();state.p.hunger=clamp(state.p.hunger-.42,0,100);regen();projectTick();tickAI()}if(state.p.hunger===0)msg('你已非常饥饿，寻找食物补充体力。');save();render()},1700);
 window.addEventListener('pagehide',save);render();save();
+
+// Imported snapshots must never inject markup into the game's existing HTML renderer.
+function validateWorld(w){
+ const fail=()=>{throw Error('世界存档结构无效或版本不兼容')}, obj=v=>v&&typeof v==='object'&&!Array.isArray(v), num=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=1e12, arr=(v,n)=>Array.isArray(v)&&v.length<=n, record=(v,keys)=>obj(v)&&keys.every(k=>num(v[k])), pos=v=>obj(v)&&Number.isInteger(v.x)&&Number.isInteger(v.y)&&pass(v.x,v.y);
+ function safe(v,d=0){if(d>24)fail();if(v===null||typeof v==='boolean')return;if(typeof v==='number'){if(!Number.isFinite(v)||Math.abs(v)>1e12)fail();return}if(typeof v==='string'){if(v.length>2000||/[<>&"'\x60]/.test(v))fail();return}if(typeof v!=='object'||Object.keys(v).length>2000)fail();for(const [k,x] of Object.entries(v)){if(k==='__proto__'||k==='constructor'||k==='prototype'||/[<>&"'\x60]/.test(k))fail();safe(x,d+1)}}
+ safe(w);
+ const logs=v=>arr(v,100)&&v.every(e=>obj(e)&&num(e.m)&&typeof e.text==='string');
+ if(!obj(w)||!num(w.minute)||!num(w.turn)||!num(w.trades)||!num(w.craftedTrades)||!arr(w.people,10)||w.people.length!==10||!arr(w.houses,864)||!w.houses.every(pos)||!logs(w.events)||!obj(w.stocks)||!obj(w.relations)||!arr(w.history,2000)||!record(w.production,['plank','tool','meal']))fail();
+ for(const [i,n] of [w.p,...w.people].entries()){
+   if(!pos(n)||n.name!==(i===0?'行者':names[i-1])||!num(n.hunger)||n.hunger>100||!record(n.inv,goods)||!record(n.xp,goods)||!record(n.made,['plank','tool','meal'])||!record(n.exchangePrefs,goods)||!num(n.durability)||n.durability>8||!arr(n.workLog,36)||!n.workLog.every(k=>goods.includes(k)))fail();
+   if(i>0&&(!res.includes(n.skill)||!res.includes(n.talent)||n.color!==colors[i-1]||!traits.includes(n.trait)||typeof n.task!=='string'||!logs(n.memory)||!num(n.trades)||!num(n.reserve)))fail();
+   if(n.intent!==null&&(!obj(n.intent)||!goods.includes(n.intent.medium)||!goods.includes(n.intent.need)||!num(n.intent.until)))fail();
+ }
+ for(const [k,v] of Object.entries(w.stocks)){let [x,y]=k.split(',').map(Number);if(k!==x+','+y||!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=W||y>=H||capacity[tile(x,y)]==null||!num(v)||v>capacity[tile(x,y)])fail()}
+ const m=w.market,md=w.medium,c=w.coop;
+ if(!obj(m)||!record(m.prices,goods)||!goods.every(k=>m.prices[k]>0)||!num(m.volume)||!record(m.counts,goods)||!arr(m.samples,2000)||!m.samples.length||!m.samples.every(v=>obj(v)&&num(v.m)&&record(v.p,goods))||!arr(m.tape,2000)||!m.tape.every(t=>obj(t)&&goods.includes(t.r)&&goods.includes(t.t)&&num(t.q)&&num(t.tq)&&num(t.m)))fail();
+ if(!obj(md)||!record(md.uses,goods)||!['indirect','completed','spoiled'].every(k=>num(md[k]))||!obj(c)||!['nextId','harvest','bonus','refunds'].every(k=>num(c[k]))||!logs(c.events)||!arr(w.projects,100))fail();
+ for(const p of w.projects){
+   if(!pos(p)||!Object.hasOwn(projectTypes,p.type)||!['open','complete','cancelled'].includes(p.status)||!num(p.id)||!num(p.created)||!['行者',...names].includes(p.founder)||!obj(p.members)||!obj(p.payouts)||!obj(p.requirements)||!obj(p.escrow))fail();
+   const req=projectTypes[p.type].requirements,keys=Object.keys(req);
+   if(JSON.stringify(p.requirements)!==JSON.stringify(req)||!record(p.escrow,keys)||!keys.every(k=>p.escrow[k]<=req[k])||!['harvested','bonus','round'].every(k=>num(p[k])))fail();
+   for(const [name,v] of Object.entries(p.members)){if(!['行者',...names].includes(name)||!obj(v)||!Object.entries(v).every(([k,q])=>keys.includes(k)&&num(q)))fail()}
+ }
+ return true;
+}
+if(typeof window!=='undefined')window.TerraWorld=Object.freeze({
+ snapshot:()=>JSON.parse(JSON.stringify(state)),
+ validate:validateWorld,
+ restore(w){validateWorld(w);const copy=JSON.parse(JSON.stringify(w));localStorage.setItem(KEY,JSON.stringify(copy));state=copy;initialize();mediumCache=null;pendingOffer=null;moving=[];selected=-1;marketSelected='food';marketFilter='all';paused=true;$('pause').textContent='继续时间';save();render();msg('世界存档已恢复，时间已暂停。')}
+});

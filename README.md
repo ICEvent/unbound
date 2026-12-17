@@ -56,3 +56,11 @@ node tests/simulation.test.cjs
 The current prototype uses browser-local state and deterministic rules, not LLM agents, multiplayer servers, NFTs, wallets or blockchain transactions. There is no real money or real asset exchange.
 
 The repository does not yet declare a software license; public visibility alone is not a grant of reuse permissions.
+
+## v0.7 — ICEvent ecosystem integration foundation
+
+World saves now have portable backup files, Internet Identity login and an
+owner-scoped ICStorage General V1 integration. The production provider and
+shared identity origin are intentionally not preconfigured pending verification.
+See [ICEvent integration and deployment gates](docs/ICEVENT_INTEGRATION.md).
+Build: `npm ci && npm run build`; verify: `npm test`.
