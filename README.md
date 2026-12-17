@@ -64,3 +64,11 @@ owner-scoped ICStorage General V1 integration. The production provider and
 shared identity origin are intentionally not preconfigured pending verification.
 See [ICEvent integration and deployment gates](docs/ICEVENT_INTEGRATION.md).
 Build: `npm ci && npm run build`; verify: `npm test`.
+
+## v0.8 — Parallel modern civilization
+
+Pacific City is now the default world: 100 fictional people already living in 48
+households with income, wealth, property, debt and 12 operating firms. The user can
+observe or take over a resident and change policy experiments. Valley remains
+available at `/valley.html` with original storage. See
+[Modern World model, limits and roadmap](docs/MODERN_WORLD.md).

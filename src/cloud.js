@@ -3,9 +3,11 @@ import {Actor,HttpAgent} from '@dfinity/agent';
 import {Principal} from '@dfinity/principal';
 import {agentConnector,connectScopedOwner} from './vendor/icestorage/index.ts';
 import {idlFactory} from './vendor/icestorage/backend.did.js';
-import {MIME,MAX,pack,unpack} from './snapshot.js';
+import {MIME as VALLEY_MIME,MAX,pack,unpack} from './snapshot.js';
 
-const $=id=>document.getElementById(id), NAME='Terra Unbound Worlds';
+const CITY=window.TERRA_WORLD_MODE==='city';
+const MIME=CITY?'application/vnd.terra-unbound.city+json':VALLEY_MIME;
+const $=id=>document.getElementById(id), NAME=CITY?'Terra Unbound Cities':'Terra Unbound Worlds';
 let auth, actor, agent, principal, binding, client, instances=[], busy=false;
 // Only operator-reviewed values should be committed here. A manual BYOS
 // binding is independently supplied by the user, not inferred from discovery.
@@ -62,7 +64,7 @@ async function bind(id){
   if(!id)return;
   const i=(await actor.getStorageInstance(id))[0];
   if(!i||i.name!==NAME||i.storageType!=='ice.general'||i.typeVersion!==1n||i.key.owner.principal?.toText()!==principal||i.key.storageId!==id)throw Error('游戏存储实例验证失败');
-  const b={...binding,storageBindingId:['terra-unbound',binding.endpoint,principal,id].join(':'),storageOwner:principal,storageId:id,purpose:'owner'};
+  const b={...binding,storageBindingId:[CITY?'terra-unbound-city':'terra-unbound',binding.endpoint,principal,id].join(':'),storageOwner:principal,storageId:id,purpose:'owner'};
   const c=await connectScopedOwner(b,i.key,agentConnector(async()=>actor,Actor));
   binding=b;client=c;
   status(localStorage.getItem('terra-pending:'+b.storageBindingId)?'发现未确认的上传，下一次上传将重试原始存档。':'已连接私有游戏存档空间。上传和恢复均需手动操作。');
@@ -103,7 +105,7 @@ $('cloudSave').onclick=()=>run(async()=>{
   let p;
   if(pending){const saved=JSON.parse(pending); const w=await unpack(new TextEncoder().encode(saved.text),window.TerraWorld.validate);p=await pack(w);if(p.idempotencyKey!==saved.idempotencyKey)throw Error('待确认存档校验失败');status('正在重试此前未确认的存档…');}
   else{p=await pack(window.TerraWorld.snapshot());localStorage.setItem(journal,JSON.stringify({text:new TextDecoder().decode(p.bytes),idempotencyKey:p.idempotencyKey}));status('正在上传世界存档…');}
-  const ref=await client.putFile({bytes:p.bytes,name:'terra-unbound.world.json',contentType:MIME,idempotencyKey:p.idempotencyKey},{onProgress:(n,total)=>status('已确认上传 '+Math.floor(n/total*100)+'%')});
+  const ref=await client.putFile({bytes:p.bytes,name:CITY?'terra-unbound.city.json':'terra-unbound.world.json',contentType:MIME,idempotencyKey:p.idempotencyKey},{onProgress:(n,total)=>status('已确认上传 '+Math.floor(n/total*100)+'%')});
   if(ref.storageBindingId!==binding.storageBindingId)throw Error('存储绑定不匹配');
   localStorage.removeItem(journal);status('云存档已确认：'+ref.assetId);
   try{await list()}catch{status('云存档已确认：'+ref.assetId+'；目录刷新失败，请稍后重试。')}
@@ -120,7 +122,7 @@ $('cloudLoad').onclick=()=>run(async()=>{
 $('fileExport').onclick=()=>run(async()=>{
   const p=await pack(window.TerraWorld.snapshot());
   const url=URL.createObjectURL(new Blob([p.bytes],{type:MIME}));
-  const a=document.createElement('a');a.href=url;a.download='terra-unbound.world.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);localStatus('已生成本地存档文件。');
+  const a=document.createElement('a');a.href=url;a.download=CITY?'terra-unbound.city.json':'terra-unbound.world.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);localStatus('已生成本地存档文件。');
 },localStatus);
 $('fileImport').onchange=()=>run(async()=>{const file=$('fileImport').files[0];if(!file)return;if(file.size>MAX)throw Error('存档超过 10 MiB');const world=await unpack(new Uint8Array(await file.arrayBuffer()),window.TerraWorld.validate);if(confirm('导入存档并覆盖当前本地世界？')){window.TerraWorld.restore(world);localStatus('已恢复本地存档。')}},localStatus).finally(()=>{$('fileImport').value='' });
 if(!config.derivationOrigin)$('originNote').textContent='目前使用本站独立 Internet Identity principal；待 ICEvent 批准共同身份域后才能共享同一 principal。';
